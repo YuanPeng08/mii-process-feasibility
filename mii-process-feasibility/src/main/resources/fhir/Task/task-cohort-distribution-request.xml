@@ -1,12 +1,12 @@
 <Task xmlns="http://hl7.org/fhir">
   <meta>
-    <profile value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-task-request|#{version}" />
+    <profile value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-request|#{version}" />
   </meta>
   <identifier>
     <system value="http://dsf.dev/sid/task-identifier"/>
-    <value value="http://medizininformatik-initiative.de/bpe/Process/feasibilityRequest/#{version}/feasibilityRequest"/>
+    <value value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/feasibilityRequest/#{version}/cohortDistributionRequest"/>
   </identifier>
-  <instantiatesCanonical value="http://medizininformatik-initiative.de/bpe/Process/feasibilityRequest|#{version}" />
+  <instantiatesCanonical value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionRequest|#{version}" />
   <status value="draft" />
   <intent value="order" />
   <authoredOn value="#{date}" />
@@ -33,17 +33,17 @@
         <code value="message-name" />
       </coding>
     </type>
-    <valueString value="feasibilityRequestMessage" />
+    <valueString value="cohortDistributionRequestMessage" />
   </input>
   <input>
     <type>
       <coding>
-        <system value="http://medizininformatik-initiative.de/fhir/CodeSystem/feasibility" />
-        <code value="measure-reference" />
+        <system value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution" />
+        <code value="cohort-definition-reference" />
       </coding>
     </type>
     <valueReference>
-      <reference value="https://medizininformatik-initiative.de/fhir/Measure/TO-BE-REPLACED" />
+      <reference value="https://netzwerk-universitaetsmedizin.de/studiennetzwerk/fhir/Library/TO-BE-REPLACED" />
     </valueReference>
   </input>
 </Task>

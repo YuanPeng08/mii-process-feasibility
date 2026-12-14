@@ -1,0 +1,32 @@
+<CodeSystem xmlns="http://hl7.org/fhir">
+    <meta>
+        <tag>
+            <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+            <code value="ALL"/>
+        </tag>
+    </meta>
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution"/>
+    <!-- version managed by bpe -->
+    <version value="#{version}"/>
+    <name value="CohortDistribution"/>
+    <title value="Cohort Distribution"/>
+    <!-- status managed by bpe -->
+    <status value="unknown"/>
+    <experimental value="false"/>
+    <date value="2026-11-27"/>
+    <publisher value="NUM SN"/>
+    <description value="CodeSystem defining parameters for cohort distribution processes"/>
+    <caseSensitive value="true"/>
+    <versionNeeded value="false"/>
+    <content value="complete"/>
+    <concept>
+        <code value="cohort-definition-reference"/>
+        <display value="Cohort Definition Reference"/>
+        <definition value="Reference to the cohort definition to be distributed."/>
+    </concept>
+    <concept>
+        <code value="reception-status"/>
+        <display value="Reception Status"/>
+        <definition value="Technical status indicating whether the cohort definition has been successfully received and stored."/>
+    </concept>
+</CodeSystem>

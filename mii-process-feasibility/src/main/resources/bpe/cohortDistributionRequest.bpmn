@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_0inb4ax" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0">
+  <bpmn:process id="studiennetzwerknetzwerk-universitaetsmedizinde_cohortDistributionRequest" name="Cohort Distribution Request" isExecutable="true" camunda:versionTag="#{version}">
+    <bpmn:startEvent id="StartEvent" name="start">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>goToSelectRequestTargets</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_10c2suu" messageRef="Message_1pq9qxp" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="selectRequestTargets" name="select request targets" camunda:class="de.medizininformatik_initiative.process.feasibility.service.SelectCohortDistributionRequestTargets">
+      <bpmn:incoming>goToSelectRequestTargets</bpmn:incoming>
+      <bpmn:outgoing>GoToSubProcessSendAndReceive</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="goToSelectRequestTargets" sourceRef="StartEvent" targetRef="selectRequestTargets" />
+    <bpmn:endEvent id="EndProcess" name="end">
+      <bpmn:incoming>Flow_0gfuerk</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="DistributeCohortDefinition" name="Distribute Cohort Definition">
+      <bpmn:incoming>GoToSubProcessSendAndReceive</bpmn:incoming>
+      <bpmn:outgoing>Flow_EndProcess</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics camunda:asyncBefore="true" camunda:exclusive="false" camunda:collection="${targets.entries}" camunda:elementVariable="target">
+        <bpmn:extensionElements>
+          <camunda:failedJobRetryTimeCycle>R0/PT5S</camunda:failedJobRetryTimeCycle>
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+      <bpmn:serviceTask id="StoreReceptionStatus" name="Store Reception Status" camunda:class="de.medizininformatik_initiative.process.feasibility.service.StoreReceptionStatus">
+        <bpmn:incoming>Flow_DownloadMeasureReport</bpmn:incoming>
+        <bpmn:outgoing>Flow_Gateway_MergeSendDicRequestFlows_Success</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndSendAndReceive" name="End Send and Receive" camunda:asyncAfter="true">
+        <bpmn:extensionElements>
+          <camunda:failedJobRetryTimeCycle>R0/PT5S</camunda:failedJobRetryTimeCycle>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_EndSendAndReceive</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Gateway_MergeSendDicRequestFlows_Success" sourceRef="StoreReceptionStatus" targetRef="Gateway_MergeSendDicRequestFlows" />
+      <bpmn:startEvent id="StartSend" name="Start Send">
+        <bpmn:outgoing>Flow_SendDicRequest</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="Flow_SendDicRequest" sourceRef="StartSend" targetRef="SendCohortDistributionRequest" />
+      <bpmn:sequenceFlow id="Flow_GatewaySendDicRequestErrorCheck" name="Send error?" sourceRef="SendCohortDistributionRequest" targetRef="ExclusiveGateway_SendDicRequestErrorCheck" />
+      <bpmn:intermediateThrowEvent id="SendCohortDistributionRequest" name="Send Cohort Distribution Request">
+        <bpmn:incoming>Flow_SendDicRequest</bpmn:incoming>
+        <bpmn:outgoing>Flow_GatewaySendDicRequestErrorCheck</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_0ba27np" camunda:class="de.medizininformatik_initiative.process.feasibility.message.SendCohortDistributionRequest">
+          <bpmn:extensionElements>
+            <camunda:field name="profile">
+              <camunda:string>http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-execute|#{version}</camunda:string>
+            </camunda:field>
+            <camunda:field name="messageName">
+              <camunda:string>cohortDistributionExecuteMessage</camunda:string>
+            </camunda:field>
+            <camunda:field name="instantiatesCanonical">
+              <camunda:string>http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionExecute|#{version}</camunda:string>
+            </camunda:field>
+          </bpmn:extensionElements>
+        </bpmn:messageEventDefinition>
+      </bpmn:intermediateThrowEvent>
+      <bpmn:sequenceFlow id="Flow_DownloadMeasureReport" sourceRef="ReceiveStatus" targetRef="StoreReceptionStatus" />
+      <bpmn:intermediateCatchEvent id="ReceiveStatus" name="Receive Status">
+        <bpmn:extensionElements />
+        <bpmn:incoming>Flow_CatchEventReceiveDICResult</bpmn:incoming>
+        <bpmn:outgoing>Flow_DownloadMeasureReport</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_0ii3gf2" messageRef="Message_18ld88c" />
+      </bpmn:intermediateCatchEvent>
+      <bpmn:eventBasedGateway id="EventBasedGateway_WaitforReceptionStatus" name="Wait for Reception Status">
+        <bpmn:extensionElements>
+          <camunda:executionListener class="de.medizininformatik_initiative.process.feasibility.listener.SetCorrelationKeyListener" event="start" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_10uomcg</bpmn:incoming>
+        <bpmn:outgoing>Flow_CatchEventReceiveDICResult</bpmn:outgoing>
+        <bpmn:outgoing>Flow_TimeoutReceiveDicResult</bpmn:outgoing>
+      </bpmn:eventBasedGateway>
+      <bpmn:sequenceFlow id="Flow_CatchEventReceiveDICResult" sourceRef="EventBasedGateway_WaitforReceptionStatus" targetRef="ReceiveStatus" />
+      <bpmn:intermediateCatchEvent id="Timeout" name="Timeout">
+        <bpmn:incoming>Flow_TimeoutReceiveDicResult</bpmn:incoming>
+        <bpmn:outgoing>Flow_LogDicResultReceiveTimeout</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="TimerEventDefinition_1vl1r5d">
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT5M</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:intermediateCatchEvent>
+      <bpmn:sequenceFlow id="Flow_TimeoutReceiveDicResult" sourceRef="EventBasedGateway_WaitforReceptionStatus" targetRef="Timeout" />
+      <bpmn:serviceTask id="LogDicResultReceiveTimeout" name="log receive timeout" camunda:class="de.medizininformatik_initiative.process.feasibility.service.LogReceiveTimeout">
+        <bpmn:incoming>Flow_LogDicResultReceiveTimeout</bpmn:incoming>
+        <bpmn:outgoing>Flow_Gateway_MergeSendDicRequestFlows_Timeout</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sequenceFlow id="Flow_LogDicResultReceiveTimeout" sourceRef="Timeout" targetRef="LogDicResultReceiveTimeout" />
+      <bpmn:sequenceFlow id="Flow_Gateway_MergeSendDicRequestFlows_Timeout" sourceRef="LogDicResultReceiveTimeout" targetRef="Gateway_MergeSendDicRequestFlows" />
+      <bpmn:exclusiveGateway id="ExclusiveGateway_SendDicRequestErrorCheck" default="Flow_10uomcg">
+        <bpmn:incoming>Flow_GatewaySendDicRequestErrorCheck</bpmn:incoming>
+        <bpmn:outgoing>Flow_08pfw9h</bpmn:outgoing>
+        <bpmn:outgoing>Flow_10uomcg</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Gateway_MergeSendDicRequestFlows">
+        <bpmn:incoming>Flow_Gateway_MergeSendDicRequestFlows_Success</bpmn:incoming>
+        <bpmn:incoming>Flow_Gateway_MergeSendDicRequestFlows_Timeout</bpmn:incoming>
+        <bpmn:incoming>Flow_0djunxb</bpmn:incoming>
+        <bpmn:outgoing>Flow_EndSendAndReceive</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="Flow_EndSendAndReceive" sourceRef="Gateway_MergeSendDicRequestFlows" targetRef="EndSendAndReceive" />
+      <bpmn:serviceTask id="Activity_0m2amgh" name="Handle Send Error" camunda:class="de.medizininformatik_initiative.process.feasibility.service.HandleSendError">
+        <bpmn:incoming>Flow_08pfw9h</bpmn:incoming>
+        <bpmn:outgoing>Flow_0djunxb</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sequenceFlow id="Flow_08pfw9h" name="Yes" sourceRef="ExclusiveGateway_SendDicRequestErrorCheck" targetRef="Activity_0m2amgh">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${execution.hasVariableLocal('sendError') &amp;&amp; execution.getVariableLocal('sendError') == true}</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_0djunxb" sourceRef="Activity_0m2amgh" targetRef="Gateway_MergeSendDicRequestFlows" />
+      <bpmn:sequenceFlow id="Flow_10uomcg" name="No" sourceRef="ExclusiveGateway_SendDicRequestErrorCheck" targetRef="EventBasedGateway_WaitforReceptionStatus" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="GoToSubProcessSendAndReceive" sourceRef="selectRequestTargets" targetRef="DistributeCohortDefinition" />
+    <bpmn:sequenceFlow id="Flow_EndProcess" sourceRef="DistributeCohortDefinition" targetRef="ServiceTask_FinalizeReceptionStatus" />
+    <bpmn:serviceTask id="ServiceTask_FinalizeReceptionStatus" name="Finalize Reception Status" camunda:asyncBefore="true" camunda:class="de.medizininformatik_initiative.process.feasibility.service.FinalizeReceptionStatus">
+      <bpmn:incoming>Flow_EndProcess</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gfuerk</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0gfuerk" sourceRef="ServiceTask_FinalizeReceptionStatus" targetRef="EndProcess" />
+  </bpmn:process>
+  <bpmn:message id="Message_1pq9qxp" name="cohortDistributionRequestMessage" />
+  <bpmn:message id="Message_07ayhv1" name="feasibilityResultMessage" />
+  <bpmn:error id="Error_0dl03kn" />
+  <bpmn:error id="Error_07exqe7" />
+  <bpmn:error id="Error_1jhmarr" />
+  <bpmn:message id="Message_0qfng3q" name="feasibilityMultiMedicCohortSizeResultMessage" />
+  <bpmn:message id="Message_0srg3vv" name="feasibilityMultiMedicResultMessage" />
+  <bpmn:message id="Message_0nmxozg" name="feasibilityErrorMessage" />
+  <bpmn:message id="Message_1y0yxv0" name="feasibilityMultiMedicResultMessage" />
+  <bpmn:message id="Message_0v1bo0o" name="feasibilityErrorMessage" />
+  <bpmn:message id="Message_10vqhu0" name="feasibilityMultiMedicErrorMessage" />
+  <bpmn:message id="Message_1vrxfsk" name="feasibilityMultiMedicResultMessage" />
+  <bpmn:message id="Message_18ld88c" name="cohortDistributionResponseMessage" />
+  <bpmn:message id="Message_2crpucs" name="foo" />
+  <bpmn:message id="Message_2c5hk7n" name="feasibilityExecuteMessage" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="studiennetzwerknetzwerk-universitaetsmedizinde_cohortDistributionRequest">
+      <bpmndi:BPMNShape id="StartEvent_1ozsjmr_di" bpmnElement="StartEvent">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="160" y="225" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0vfud44_di" bpmnElement="selectRequestTargets">
+        <dc:Bounds x="230" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_18syky8_di" bpmnElement="EndProcess">
+        <dc:Bounds x="1562" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1570" y="148" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1h2vwsh_di" bpmnElement="DistributeCohortDefinition" isExpanded="true">
+        <dc:Bounds x="375" y="80" width="940" height="380" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_103gahn_di" bpmnElement="StoreReceptionStatus">
+        <dc:Bounds x="854" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1udk06x_di" bpmnElement="EndSendAndReceive">
+        <dc:Bounds x="1191" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1176" y="132" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0l7w6t6_di" bpmnElement="StartSend">
+        <dc:Bounds x="417" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="410" y="205" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_15qbklr_di" bpmnElement="SendCohortDistributionRequest">
+        <dc:Bounds x="492" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="481" y="205" width="62" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1vf18dt_di" bpmnElement="ReceiveStatus">
+        <dc:Bounds x="768" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="752" y="205" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0qkwf0x_di" bpmnElement="EventBasedGateway_WaitforReceptionStatus">
+        <dc:Bounds x="685" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="668" y="118" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_00ax9y5_di" bpmnElement="Timeout">
+        <dc:Bounds x="768" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="770" y="315" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0oir2wx_di" bpmnElement="LogDicResultReceiveTimeout">
+        <dc:Bounds x="854" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1m3gnfc_di" bpmnElement="ExclusiveGateway_SendDicRequestErrorCheck" isMarkerVisible="true">
+        <dc:Bounds x="585" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_10uadql_di" bpmnElement="Gateway_MergeSendDicRequestFlows" isMarkerVisible="true">
+        <dc:Bounds x="1114" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0m2amgh_di" bpmnElement="Activity_0m2amgh">
+        <dc:Bounds x="854" y="360" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_097xx9e_di" bpmnElement="Flow_Gateway_MergeSendDicRequestFlows_Success">
+        <di:waypoint x="954" y="180" />
+        <di:waypoint x="1114" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1d7lpns_di" bpmnElement="Flow_SendDicRequest">
+        <di:waypoint x="453" y="180" />
+        <di:waypoint x="492" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1whfhqu_di" bpmnElement="Flow_GatewaySendDicRequestErrorCheck">
+        <di:waypoint x="528" y="180" />
+        <di:waypoint x="585" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="528" y="162" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02h2l8y_di" bpmnElement="Flow_DownloadMeasureReport">
+        <di:waypoint x="804" y="180" />
+        <di:waypoint x="854" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0uyhw70_di" bpmnElement="Flow_CatchEventReceiveDICResult">
+        <di:waypoint x="735" y="180" />
+        <di:waypoint x="768" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1epm5e3_di" bpmnElement="Flow_TimeoutReceiveDicResult">
+        <di:waypoint x="710" y="205" />
+        <di:waypoint x="710" y="290" />
+        <di:waypoint x="768" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0pq3j9e_di" bpmnElement="Flow_LogDicResultReceiveTimeout">
+        <di:waypoint x="804" y="290" />
+        <di:waypoint x="854" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gkh900_di" bpmnElement="Flow_Gateway_MergeSendDicRequestFlows_Timeout">
+        <di:waypoint x="954" y="290" />
+        <di:waypoint x="1139" y="290" />
+        <di:waypoint x="1139" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0qr31l0_di" bpmnElement="Flow_EndSendAndReceive">
+        <di:waypoint x="1164" y="180" />
+        <di:waypoint x="1191" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08pfw9h_di" bpmnElement="Flow_08pfw9h">
+        <di:waypoint x="610" y="205" />
+        <di:waypoint x="610" y="400" />
+        <di:waypoint x="854" y="400" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="616" y="299.5" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0djunxb_di" bpmnElement="Flow_0djunxb">
+        <di:waypoint x="954" y="400" />
+        <di:waypoint x="1139" y="400" />
+        <di:waypoint x="1139" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10uomcg_di" bpmnElement="Flow_10uomcg">
+        <di:waypoint x="635" y="180" />
+        <di:waypoint x="685" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="653" y="162" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_02kzthr_di" bpmnElement="ServiceTask_FinalizeReceptionStatus">
+        <dc:Bounds x="1410" y="150" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_11k77gx_di" bpmnElement="goToSelectRequestTargets">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="230" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0j3kdv8_di" bpmnElement="GoToSubProcessSendAndReceive">
+        <di:waypoint x="330" y="200" />
+        <di:waypoint x="375" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08iflnw_di" bpmnElement="Flow_EndProcess">
+        <di:waypoint x="1315" y="190" />
+        <di:waypoint x="1410" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gfuerk_di" bpmnElement="Flow_0gfuerk">
+        <di:waypoint x="1510" y="190" />
+        <di:waypoint x="1562" y="190" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

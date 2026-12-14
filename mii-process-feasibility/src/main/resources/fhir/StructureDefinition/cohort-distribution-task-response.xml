@@ -1,0 +1,143 @@
+
+<StructureDefinition xmlns="http://hl7.org/fhir">
+    <meta>
+        <tag>
+            <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+            <code value="ALL"/>
+        </tag>
+    </meta>
+
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-response"/>
+
+    <!-- version managed by bpe -->
+    <version value="#{version}"/>
+
+    <name value="CohortDistributionTaskResponse"/>
+
+    <!-- status managed by bpe -->
+    <status value="unknown"/>
+
+    <experimental value="false"/>
+    <date value="2026-11-27"/>
+    <description value="Task used to transmit the technical reception status of a cohort definition to the requesting organization."/>
+    <fhirVersion value="4.0.1"/>
+    <kind value="resource"/>
+    <abstract value="false"/>
+    <type value="Task"/>
+    <baseDefinition value="http://dsf.dev/fhir/StructureDefinition/task-base"/>
+    <derivation value="constraint"/>
+
+    <differential>
+
+        <!-- Reference to the Request Process -->
+
+        <element id="Task.instantiatesCanonical">
+            <path value="Task.instantiatesCanonical"/>
+            <fixedCanonical value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionRequest|#{version}"/>
+        </element>
+
+        <!-- Task Input -->
+
+        <element id="Task.input">
+            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
+                <valueString value="Parameter"/>
+            </extension>
+            <path value="Task.input"/>
+            <min value="4"/>
+            <max value="4"/>
+        </element>
+
+        <!-- Message Name -->
+
+        <element id="Task.input:message-name">
+            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
+                <valueString value="Parameter"/>
+            </extension>
+            <path value="Task.input"/>
+            <sliceName value="message-name"/>
+            <min value="1"/>
+        </element>
+
+        <element id="Task.input:message-name.value[x]">
+            <path value="Task.input.value[x]"/>
+            <fixedString value="cohortDistributionResponseMessage"/>
+        </element>
+
+        <!-- Business Key -->
+
+        <element id="Task.input:business-key">
+            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
+                <valueString value="Parameter"/>
+            </extension>
+            <path value="Task.input"/>
+            <sliceName value="business-key"/>
+            <min value="1"/>
+        </element>
+
+        <!-- Correlation Key -->
+
+        <element id="Task.input:correlation-key">
+            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
+                <valueString value="Parameter"/>
+            </extension>
+            <path value="Task.input"/>
+            <sliceName value="correlation-key"/>
+            <min value="1"/>
+        </element>
+
+        <!-- Reception Status -->
+
+        <element id="Task.input:reception-status">
+            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
+                <valueString value="Parameter"/>
+            </extension>
+            <path value="Task.input"/>
+            <sliceName value="reception-status"/>
+            <min value="1"/>
+            <max value="1"/>
+            <mustSupport value="true"/>
+        </element>
+
+        <element id="Task.input:reception-status.type">
+            <path value="Task.input.type"/>
+            <binding>
+                <extension url="http://hl7.org/fhir/StructureDefinition/elementdefinition-bindingName">
+                    <valueString value="TaskInputParameterType"/>
+                </extension>
+                <strength value="required"/>
+                <valueSet value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/ValueSet/cohort-distribution"/>
+            </binding>
+        </element>
+
+        <element id="Task.input:reception-status.type.coding">
+            <path value="Task.input.type.coding"/>
+            <min value="1"/>
+            <max value="1"/>
+        </element>
+
+        <element id="Task.input:reception-status.type.coding.system">
+            <path value="Task.input.type.coding.system"/>
+            <min value="1"/>
+            <fixedUri value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution"/>
+        </element>
+
+        <element id="Task.input:reception-status.type.coding.code">
+            <path value="Task.input.type.coding.code"/>
+            <min value="1"/>
+            <fixedCode value="reception-status"/>
+        </element>
+
+        <!-- Reception Status Value -->
+
+        <element id="Task.input:reception-status.value[x]">
+            <path value="Task.input.value[x]"/>
+            <min value="1"/>
+            <max value="1"/>
+            <type>
+                <code value="boolean"/>
+            </type>
+            <mustSupport value="true"/>
+        </element>
+
+    </differential>
+</StructureDefinition>

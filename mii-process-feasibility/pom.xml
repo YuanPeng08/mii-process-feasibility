@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>mii-process-feasibility</artifactId>
+    <artifactId>studiennetzwerk-process-cohort-distribution</artifactId>
 
     <parent>
         <groupId>de.medizininformatik-initiative</groupId>
@@ -17,7 +17,11 @@
         <miiDevSetup.location>../../mii-processes-dev-setup</miiDevSetup.location>
     </properties>
 
-    <name>MII Process Feasibility</name>
+    <name>Studiennetzwerk Process Cohort Distribution</name>
+    <description>
+    	DSF process plugin for the distribution of cohort definitions
+    	within the Studiennetzwerk.
+	</description>
 
     <dependencies>
         <dependency>

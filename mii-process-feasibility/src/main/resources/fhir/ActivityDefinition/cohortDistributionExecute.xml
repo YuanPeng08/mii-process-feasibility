@@ -7,44 +7,38 @@
     </meta>
     <extension url="http://dsf.dev/fhir/StructureDefinition/extension-process-authorization">
         <extension url="message-name">
-            <valueString value="feasibilityRequestMessage"/>
+            <valueString value="cohortDistributionExecuteMessage"/>
         </extension>
         <extension url="task-profile">
             <valueCanonical
-                    value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-task-request|#{version}"/>
+                    value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-execute|#{version}"/>
         </extension>
         <extension url="requester">
             <valueCoding>
-                <system value="http://dsf.dev/fhir/CodeSystem/process-authorization"/>
-                <code value="LOCAL_ALL"/>
+                <system value="http://dsf.dev/fhir/CodeSystem/process-authorization" />
+                <code value="REMOTE_ALL"/>
             </valueCoding>
         </extension>
         <extension url="requester">
             <valueCoding>
-                <extension url="http://dsf.dev/fhir/StructureDefinition/extension-process-authorization-practitioner">
-                    <valueCoding>
-                        <system value="http://dsf.dev/fhir/CodeSystem/practitioner-role" />
-                        <code value="DSF_ADMIN" />
-                    </valueCoding>
-                </extension>
                 <system value="http://dsf.dev/fhir/CodeSystem/process-authorization" />
-                <code value="LOCAL_ALL_PRACTITIONER" />
+                <code value="LOCAL_ALL"/>
             </valueCoding>
         </extension>
         <extension url="recipient">
             <valueCoding>
-                <system value="http://dsf.dev/fhir/CodeSystem/process-authorization"/>
+                <system value="http://dsf.dev/fhir/CodeSystem/process-authorization" />
                 <code value="LOCAL_ALL"/>
             </valueCoding>
         </extension>
     </extension>
-    <extension url="http://dsf.dev/fhir/StructureDefinition/extension-process-authorization">
+   <!-- <extension url="http://dsf.dev/fhir/StructureDefinition/extension-process-authorization">
         <extension url="message-name">
-            <valueString value="feasibilitySingleDicResultMessage"/>
+            <valueString value="feasibilitySingleDistributedDicResultMessage"/>
         </extension>
         <extension url="task-profile">
             <valueCanonical
-                    value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-task-single-dic-result|#{version}"/>
+                    value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-task-single-distributed-dic-result|#{version}"/>
         </extension>
         <extension url="requester">
             <valueCoding>
@@ -64,26 +58,25 @@
                 <code value="LOCAL_ALL"/>
             </valueCoding>
         </extension>
-    </extension>
-    <url value="http://medizininformatik-initiative.de/bpe/Process/feasibilityRequest"/>
+    </extension>-->
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionExecute"/>
     <!-- version managed by bpe -->
     <version value="#{version}"/>
-    <name value="FeasibilityRequest"/>
-    <title value="Feasibility Request"/>
-    <subtitle value="Feasibility Request Process"/>
+    <name value="ExecuteCohortDistribution"/>
+    <title value="Receive Cohort Definition"/>
+    <subtitle value="Reception and storage of a cohort definition"/>
     <!-- status managed by bpe -->
     <status value="unknown"/>
     <experimental value="false"/>
-    <date value="2022-06-07"/>
-    <publisher value="MII"/>
+    <date value="2026-11-27"/>
+    <publisher value="NUM SN"/>
     <contact>
-        <name value="MII"/>
+        <name value="NUM SN"/>
         <telecom>
             <system value="email"/>
-            <value value="akiel@life.uni-leipzig.de"/>
+            <value value="num.sn@ukdd.de"/>
         </telecom>
     </contact>
-    <description
-            value="Process to start a feasibility query, process sends messages to all DICs, receives result from all DICs"/>
+    <description value="Process to receive and store a cohort definition and send a technical confirmation of successful reception."/>
     <kind value="Task"/>
 </ActivityDefinition>

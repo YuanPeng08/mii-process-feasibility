@@ -1,0 +1,74 @@
+
+<StructureDefinition xmlns="http://hl7.org/fhir">
+    <meta>
+        <tag>
+            <system value="http://dsf.dev/fhir/CodeSystem/read-access-tag"/>
+            <code value="ALL"/>
+        </tag>
+    </meta>
+
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/extension-cohort-definition-format"/>
+
+    <!-- version managed by bpe -->
+    <version value="#{version}"/>
+
+    <name value="CohortDefinitionFormat"/>
+    <title value="Cohort Definition Format"/>
+
+    <!-- status managed by bpe -->
+    <status value="unknown"/>
+
+    <experimental value="false"/>
+    <date value="2026-11-27"/>
+    <publisher value="NUM SN"/>
+
+    <description value="Extension defining the representation format of a cohort definition."/>
+
+    <fhirVersion value="4.0.1"/>
+    <kind value="complex-type"/>
+    <abstract value="false"/>
+
+    <context>
+        <type value="element"/>
+        <expression value="Library.content"/>
+    </context>
+
+    <type value="Extension"/>
+    <baseDefinition value="http://hl7.org/fhir/StructureDefinition/Extension"/>
+    <derivation value="constraint"/>
+
+    <differential>
+
+        <element id="Extension">
+            <path value="Extension"/>
+            <short value="Cohort Definition Format"/>
+            <definition value="Specifies the representation format of the cohort definition."/>
+        </element>
+
+        <element id="Extension.extension">
+            <path value="Extension.extension"/>
+            <max value="0"/>
+        </element>
+
+        <element id="Extension.url">
+            <path value="Extension.url"/>
+            <fixedUri value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/extension-cohort-definition-format"/>
+        </element>
+
+        <element id="Extension.value[x]">
+            <path value="Extension.value[x]"/>
+            <short value="Representation Format"/>
+            <definition value="Representation format used for the cohort definition."/>
+            <min value="1"/>
+            <max value="1"/>
+            <type>
+                <code value="code"/>
+            </type>
+            <binding>
+                <strength value="required"/>
+                <valueSet value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/ValueSet/cohort-definition-format|#{version}"/>
+            </binding>
+        </element>
+
+    </differential>
+</StructureDefinition>

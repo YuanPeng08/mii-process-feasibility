@@ -5,14 +5,14 @@
             <code value="ALL"/>
         </tag>
     </meta>
-    <url value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-task-execute"/>
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-request"/>
     <!-- version managed by bpe -->
     <version value="#{version}"/>
-    <name value="FeasibilityTaskExecute"/>
+    <name value="CohortDistributionTaskRequest"/>
     <!-- status managed by bpe -->
     <status value="unknown"/>
     <experimental value="false"/>
-    <date value="2022-06-07"/>
+    <date value="2026-11-27"/>
     <fhirVersion value="4.0.1"/>
     <kind value="resource"/>
     <abstract value="false"/>
@@ -22,15 +22,15 @@
     <differential>
         <element id="Task.instantiatesCanonical">
             <path value="Task.instantiatesCanonical"/>
-            <fixedCanonical value="http://medizininformatik-initiative.de/bpe/Process/feasibilityExecute|#{version}"/>
+            <fixedCanonical value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionRequest|#{version}"/>
         </element>
         <element id="Task.input">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
                 <valueString value="Parameter"/>
             </extension>
             <path value="Task.input"/>
-            <min value="4"/>
-            <max value="4"/>
+            <min value="2"/>
+            <max value="3"/>
         </element>
         <element id="Task.input:message-name">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
@@ -41,15 +41,7 @@
         </element>
         <element id="Task.input:message-name.value[x]">
             <path value="Task.input.value[x]"/>
-            <fixedString value="feasibilityExecuteMessage"/>
-        </element>
-        <element id="Task.input:business-key">
-            <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
-                <valueString value="Parameter"/>
-            </extension>
-            <path value="Task.input"/>
-            <sliceName value="business-key"/>
-            <min value="1"/>
+            <fixedString value="cohortDistributionRequestMessage"/>
         </element>
         <element id="Task.input:correlation-key">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
@@ -57,104 +49,132 @@
             </extension>
             <path value="Task.input"/>
             <sliceName value="correlation-key"/>
-            <min value="1"/>
+            <max value="0"/>
         </element>
-        <element id="Task.input:measure">
+        <!-- Cohort Definition Reference -->
+        <element id="Task.input:cohort-definition">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
                 <valueString value="Parameter"/>
             </extension>
             <path value="Task.input"/>
-            <sliceName value="measure"/>
+            <sliceName value="cohort-definition"/>
             <min value="1"/>
             <max value="1"/>
         </element>
-        <element id="Task.input:measure.type">
+        <element id="Task.input:cohort-definition.type">
             <path value="Task.input.type"/>
             <binding>
                 <extension url="http://hl7.org/fhir/StructureDefinition/elementdefinition-bindingName">
                     <valueString value="TaskInputParameterType"/>
                 </extension>
                 <strength value="required"/>
-                <valueSet value="http://medizininformatik-initiative.de/fhir/ValueSet/feasibility"/>
+                <valueSet value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/ValueSet/cohort-distribution"/>
             </binding>
         </element>
-        <element id="Task.input:measure.type.coding">
+        <element id="Task.input:cohort-definition.type.coding">
             <path value="Task.input.type.coding"/>
             <min value="1"/>
             <max value="1"/>
         </element>
-        <element id="Task.input:measure.type.coding.system">
+        <element id="Task.input:cohort-definition.type.coding.system">
             <path value="Task.input.type.coding.system"/>
             <min value="1"/>
-            <fixedUri value="http://medizininformatik-initiative.de/fhir/CodeSystem/feasibility"/>
+            <fixedUri value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution"/>
         </element>
-        <element id="Task.input:measure.type.coding.code">
+        <element id="Task.input:cohort-definition.type.coding.code">
             <path value="Task.input.type.coding.code"/>
             <min value="1"/>
-            <fixedCode value="measure-reference"/>
+            <fixedCode value="cohort-definition-reference"/>
         </element>
-        <element id="Task.input:measure.value[x]">
+        <element id="Task.input:cohort-definition.value[x]">
             <path value="Task.input.value[x]"/>
             <type>
                 <code value="Reference"/>
                 <targetProfile
-                        value="http://medizininformatik-initiative.de/fhir/StructureDefinition/feasibility-measure"/>
+                        value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/library-cohort-definition"/>
             </type>
         </element>
+        <element id="Task.input:cohort-definition.value[x].reference">
+            <path value="Task.input.value[x].reference"/>
+            <min value="1"/>
+        </element>
+        
+        <!-- Task Output -->
+
         <element id="Task.output">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
                 <valueString value="Parameter"/>
             </extension>
             <path value="Task.output"/>
+            <min value="0"/>
+            <max value="*"/>
         </element>
-        <element id="Task.output:measure-report">
+        <element id="Task.output:reception-status">
             <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name">
                 <valueString value="Parameter"/>
             </extension>
             <path value="Task.output"/>
-            <sliceName value="measure-report"/>
+            <sliceName value="reception-status"/>
             <min value="0"/>
             <max value="*"/>
         </element>
-        <element id="Task.output:measure-report.type">
+        <element id="Task.output:reception-status.extension">
+            <path value="Task.output.extension"/>
+            <slicing>
+                <discriminator>
+                    <type value="value"/>
+                    <path value="url"/>
+                </discriminator>
+                <ordered value="false"/>
+                <rules value="open"/>
+            </slicing>
+        </element>
+
+        <element id="Task.output:reception-status.extension:dic">
+            <path value="Task.output.extension"/>
+            <sliceName value="dic"/>
+            <min value="1"/>
+            <max value="1"/>
+            <type>
+                <code value="Extension"/>
+                <profile value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-extension-dic|#{version}"/>
+            </type>
+            <mustSupport value="true"/>
+        </element>
+        
+        <element id="Task.output:reception-status.type">
             <path value="Task.output.type"/>
             <binding>
                 <extension url="http://hl7.org/fhir/StructureDefinition/elementdefinition-bindingName">
-                    <valueString value="TaskInputParameterType"/>
+                    <valueString value="TaskOutputParameterType"/>
                 </extension>
                 <strength value="required"/>
-                <valueSet value="http://medizininformatik-initiative.de/fhir/ValueSet/feasibility"/>
+                <valueSet value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/ValueSet/cohort-distribution"/>
             </binding>
         </element>
-        <element id="Task.output:measure-report.type.coding">
+        <element id="Task.output:reception-status.type.coding">
             <path value="Task.output.type.coding"/>
             <min value="1"/>
             <max value="1"/>
         </element>
-        <element id="Task.output:measure-report.type.coding.system">
+        <element id="Task.output:reception-status.type.coding.system">
             <path value="Task.output.type.coding.system"/>
             <min value="1"/>
-            <fixedUri value="http://medizininformatik-initiative.de/fhir/CodeSystem/feasibility"/>
+            <fixedUri value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution"/>
         </element>
-        <element id="Task.output:measure-report.type.coding.code">
+        <element id="Task.output:reception-status.type.coding.code">
             <path value="Task.output.type.coding.code"/>
             <min value="1"/>
-            <fixedCode value="measure-report-reference"/>
+            <fixedCode value="reception-status"/>
         </element>
         <element id="Task.output:measure-report.value[x]">
             <path value="Task.output.value[x]"/>
-            <type>
-                <code value="Reference"/>
-                <targetProfile value="http://hl7.org/fhir/StructureDefinition/MeasureReport"/>
-            </type>
-        </element>
-        <element id="Task.output:measure-report.value[x].reference">
-            <path value="Task.output.value[x].reference"/>
             <min value="1"/>
-        </element>
-        <element id="Task.output:measure-report.value[x].identifier">
-            <path value="Task.output.value[x].identifier"/>
-            <max value="0"/>
+            <max value="1"/>
+            <type>
+                <code value="boolean"/>
+            </type>
+            <mustSupport value="true"/>
         </element>
     </differential>
 </StructureDefinition>

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_0drkcb5" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0">
+  <bpmn:process id="studiennetzwerknetzwerk-universitaetsmedizinde_cohortDistributionExecute" name="cohort distribution execute" isExecutable="true" camunda:versionTag="#{version}">
+    <bpmn:startEvent id="StartEvent" name="receive cohort distribution request">
+      <bpmn:outgoing>Flow_1f6bge9</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0sjtzj6" messageRef="Message_2i73vpo" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="selectResponseTarget" name="select response target" camunda:class="de.medizininformatik_initiative.process.feasibility.service.SelectResponseTarget">
+      <bpmn:incoming>Flow_0aar601</bpmn:incoming>
+      <bpmn:outgoing>Flow_0lu2n40</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="limitRequestRate" name="check current request rate" camunda:class="de.medizininformatik_initiative.process.feasibility.service.EvaluateCohortDistributionRequestRate">
+      <bpmn:incoming>Flow_1f6bge9</bpmn:incoming>
+      <bpmn:outgoing>Flow_0js57at</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_0vqojf6" name="is current request rate inside limits?" default="Flow_0ug5qml">
+      <bpmn:incoming>Flow_0js57at</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ug5qml</bpmn:outgoing>
+      <bpmn:outgoing>Flow_08xwhdk</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="rejectTask" name="reject task" camunda:class="de.medizininformatik_initiative.process.feasibility.service.RateLimitExceededTaskRejecter">
+      <bpmn:incoming>Flow_0ug5qml</bpmn:incoming>
+      <bpmn:outgoing>Flow_1gqxni9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_0ug5qml" name="no" sourceRef="Gateway_0vqojf6" targetRef="rejectTask" />
+    <bpmn:sequenceFlow id="Flow_1gqxni9" sourceRef="rejectTask" targetRef="noResultEndEvent" />
+    <bpmn:sequenceFlow id="Flow_1f6bge9" sourceRef="StartEvent" targetRef="limitRequestRate" />
+    <bpmn:sequenceFlow id="Flow_0js57at" sourceRef="limitRequestRate" targetRef="Gateway_0vqojf6" />
+    <bpmn:endEvent id="noResultEndEvent" name="end execution with no result">
+      <bpmn:incoming>Flow_1gqxni9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="sendReceptionStatus" name="Send Reception Status to Requester" camunda:asyncBefore="true">
+      <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R3/PT5S</camunda:failedJobRetryTimeCycle>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0lu2n40</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_13swtie" messageRef="Message_0ot0tsj" camunda:class="de.medizininformatik_initiative.process.feasibility.message.SendCohortDistributionResponse">
+        <bpmn:extensionElements>
+          <camunda:field name="profile">
+            <camunda:string>http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/StructureDefinition/cohort-distribution-task-response|#{version}</camunda:string>
+          </camunda:field>
+          <camunda:field name="instantiatesCanonical">
+            <camunda:string>http://studiennetzwerk.netzwerk-universitaetsmedizin.de/bpe/Process/cohortDistributionRequest|#{version}</camunda:string>
+          </camunda:field>
+          <camunda:field name="messageName">
+            <camunda:string>cohortDistributionResponseMessage</camunda:string>
+          </camunda:field>
+        </bpmn:extensionElements>
+      </bpmn:messageEventDefinition>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0lu2n40" sourceRef="selectResponseTarget" targetRef="sendReceptionStatus" />
+    <bpmn:subProcess id="receiveCohortDefinition" name="Receive Cohort Definition">
+      <bpmn:incoming>Flow_08xwhdk</bpmn:incoming>
+      <bpmn:outgoing>Flow_0kqbyz1</bpmn:outgoing>
+      <bpmn:startEvent id="Event_1o67t2r">
+        <bpmn:outgoing>Flow_1p5kxzw</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="DownloadCohortDefinition" name="Download Cohort Definition" camunda:asyncBefore="true" camunda:class="de.medizininformatik_initiative.process.feasibility.service.DownloadCohortDefinition">
+        <bpmn:incoming>Flow_1p5kxzw</bpmn:incoming>
+        <bpmn:outgoing>Flow_0o4ja30</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="storeCohortDefinition" name="Store Cohort Definition" camunda:asyncBefore="true" camunda:class="de.medizininformatik_initiative.process.feasibility.service.StoreCohortDefinition">
+        <bpmn:documentation>runterladen und speichern und neue Id</bpmn:documentation>
+        <bpmn:incoming>Flow_0o4ja30</bpmn:incoming>
+        <bpmn:outgoing>Flow_1hogapu</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sequenceFlow id="Flow_1p5kxzw" sourceRef="Event_1o67t2r" targetRef="DownloadCohortDefinition" />
+      <bpmn:sequenceFlow id="Flow_0o4ja30" sourceRef="DownloadCohortDefinition" targetRef="storeCohortDefinition" />
+      <bpmn:endEvent id="Event_1dgr4k4">
+        <bpmn:incoming>Flow_1hogapu</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1hogapu" sourceRef="storeCohortDefinition" targetRef="Event_1dgr4k4" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_08xwhdk" name="yes" sourceRef="Gateway_0vqojf6" targetRef="receiveCohortDefinition">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${requestRateBelowLimit == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:boundaryEvent id="Event_0ho9dgd" name="reception failed" attachedToRef="receiveCohortDefinition">
+      <bpmn:outgoing>Flow_1jqp0q8</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0ksfh6m" errorRef="Error_1jryzw6" camunda:errorCodeVariable="receptionErrorCode" camunda:errorMessageVariable="receptionErrorMessage" />
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Activity_SetNegativeReceptionStatus" name="set negative reception status" camunda:class="de.medizininformatik_initiative.process.feasibility.service.SetNegativeReceptionStatus">
+      <bpmn:incoming>Flow_1jqp0q8</bpmn:incoming>
+      <bpmn:outgoing>Flow_0q9768e</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_150mpdc">
+      <bpmn:incoming>Flow_0q9768e</bpmn:incoming>
+      <bpmn:incoming>Flow_0kqbyz1</bpmn:incoming>
+      <bpmn:outgoing>Flow_0aar601</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0q9768e" name="status = false" sourceRef="Activity_SetNegativeReceptionStatus" targetRef="Gateway_150mpdc" />
+    <bpmn:sequenceFlow id="Flow_0kqbyz1" name="status = true" sourceRef="receiveCohortDefinition" targetRef="Gateway_150mpdc" />
+    <bpmn:sequenceFlow id="Flow_0aar601" sourceRef="Gateway_150mpdc" targetRef="selectResponseTarget" />
+    <bpmn:sequenceFlow id="Flow_1jqp0q8" sourceRef="Event_0ho9dgd" targetRef="Activity_SetNegativeReceptionStatus" />
+  </bpmn:process>
+  <bpmn:message id="Message_2i73vpo" name="cohortDistributionExecuteMessage" />
+  <bpmn:message id="Message_0ot0tsj" name="cohortDistributionResponseMessage" />
+  <bpmn:error id="Error_1jryzw6" name="Cohort Definition Reception Error" errorCode="COHORT_RECEPTION_FAILED" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="studiennetzwerknetzwerk-universitaetsmedizinde_cohortDistributionExecute">
+      <bpmndi:BPMNShape id="StartEvent_1fzso6r_di" bpmnElement="StartEvent">
+        <dc:Bounds x="172" y="134" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="156" y="177" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_15aifhd_di" bpmnElement="selectResponseTarget">
+        <dc:Bounds x="1200" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1l9n5rw_di" bpmnElement="limitRequestRate">
+        <dc:Bounds x="290" y="112" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0vqojf6_di" bpmnElement="Gateway_0vqojf6" isMarkerVisible="true">
+        <dc:Bounds x="445" y="127" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="428" y="80" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_19ax4t8_di" bpmnElement="rejectTask">
+        <dc:Bounds x="420" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1u9eo5t_di" bpmnElement="noResultEndEvent">
+        <dc:Bounds x="452" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="438" y="435" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_10xdh63_di" bpmnElement="sendReceptionStatus">
+        <dc:Bounds x="1352" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1334" y="205" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0a5luz1_di" bpmnElement="receiveCohortDefinition" isExpanded="true">
+        <dc:Bounds x="550" y="80" width="440" height="200" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1o67t2r_di" bpmnElement="Event_1o67t2r">
+        <dc:Bounds x="590" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0b8j3ka_di" bpmnElement="DownloadCohortDefinition">
+        <dc:Bounds x="660" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1wa5jta" bpmnElement="storeCohortDefinition">
+        <dc:Bounds x="790" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1dgr4k4_di" bpmnElement="Event_1dgr4k4">
+        <dc:Bounds x="922" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1p5kxzw_di" bpmnElement="Flow_1p5kxzw">
+        <di:waypoint x="626" y="180" />
+        <di:waypoint x="660" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0o4ja30_di" bpmnElement="Flow_0o4ja30">
+        <di:waypoint x="760" y="180" />
+        <di:waypoint x="790" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hogapu_di" bpmnElement="Flow_1hogapu">
+        <di:waypoint x="890" y="180" />
+        <di:waypoint x="922" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_1e4vfmh_di" bpmnElement="Activity_SetNegativeReceptionStatus">
+        <dc:Bounds x="850" y="460" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_150mpdc_di" bpmnElement="Gateway_150mpdc" isMarkerVisible="true">
+        <dc:Bounds x="1065" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ho9dgd_di" bpmnElement="Event_0ho9dgd">
+        <dc:Bounds x="772" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="753" y="305" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0ug5qml_di" bpmnElement="Flow_0ug5qml">
+        <di:waypoint x="470" y="177" />
+        <di:waypoint x="470" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="479" y="200" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gqxni9_di" bpmnElement="Flow_1gqxni9">
+        <di:waypoint x="470" y="330" />
+        <di:waypoint x="470" y="392" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f6bge9_di" bpmnElement="Flow_1f6bge9">
+        <di:waypoint x="208" y="152" />
+        <di:waypoint x="290" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0js57at_di" bpmnElement="Flow_0js57at">
+        <di:waypoint x="390" y="152" />
+        <di:waypoint x="445" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lu2n40_di" bpmnElement="Flow_0lu2n40">
+        <di:waypoint x="1300" y="180" />
+        <di:waypoint x="1352" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08xwhdk_di" bpmnElement="Flow_08xwhdk">
+        <di:waypoint x="495" y="152" />
+        <di:waypoint x="550" y="152" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="514" y="134" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0q9768e_di" bpmnElement="Flow_0q9768e">
+        <di:waypoint x="950" y="500" />
+        <di:waypoint x="1090" y="500" />
+        <di:waypoint x="1090" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="987" y="482" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0kqbyz1_di" bpmnElement="Flow_0kqbyz1">
+        <di:waypoint x="990" y="180" />
+        <di:waypoint x="1065" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="997" y="162" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0aar601_di" bpmnElement="Flow_0aar601">
+        <di:waypoint x="1115" y="180" />
+        <di:waypoint x="1200" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jqp0q8_di" bpmnElement="Flow_1jqp0q8">
+        <di:waypoint x="790" y="298" />
+        <di:waypoint x="790" y="500" />
+        <di:waypoint x="850" y="500" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

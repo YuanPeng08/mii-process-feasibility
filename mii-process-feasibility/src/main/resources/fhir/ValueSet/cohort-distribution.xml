@@ -5,21 +5,21 @@
             <code value="ALL"/>
         </tag>
     </meta>
-    <url value="http://medizininformatik-initiative.de/fhir/ValueSet/feasibility"/>
+    <url value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/ValueSet/cohort-distribution"/>
     <!-- version managed by bpe -->
     <version value="#{version}"/>
-    <name value="Feasibility"/>
-    <title value="Feasibility"/>
+    <name value="CohortDistribution"/>
+    <title value="Cohort Distribution"/>
     <!-- status managed by bpe -->
     <status value="unknown"/>
     <experimental value="false"/>
-    <date value="2022-06-07"/>
-    <publisher value="MII"/>
-    <description value="ValueSet with standard values for feasibility processes"/>
+    <date value="2026-11-27"/>
+    <publisher value="NUM SN"/>
+    <description value="ValueSet with standard values for cohort distribution processes"/>
     <immutable value="true"/>
     <compose>
         <include>
-            <system value="http://medizininformatik-initiative.de/fhir/CodeSystem/feasibility"/>
+            <system value="http://studiennetzwerk.netzwerk-universitaetsmedizin.de/fhir/CodeSystem/cohort-distribution"/>
         </include>
     </compose>
 </ValueSet>
